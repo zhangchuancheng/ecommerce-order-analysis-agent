@@ -2,6 +2,7 @@ package io.github.zhangchuancheng.orders;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.mysql.cj.jdbc.AbandonedConnectionCleanupThread;
 
 import java.math.BigDecimal;
 import java.net.URI;
@@ -82,6 +83,9 @@ public final class OrderEvaluation {
                         passed, cases.size(), entries);
                 JSON.writerWithDefaultPrettyPrinter().writeValue(reportPath.toFile(), report);
             }
+        } finally {
+            // The evaluator owns this driver classloader inside Maven's exec:java host.
+            AbandonedConnectionCleanupThread.checkedShutdown();
         }
         System.out.println("Report: " + reportPath);
         if (entries.stream().anyMatch(e -> !e.passed())) throw new IllegalStateException("Some answers failed; see the report.");

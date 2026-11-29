@@ -6,6 +6,20 @@
 
 本项目基于 [Spring AI Alibaba DataAgent](https://github.com/spring-ai-alibaba/DataAgent/tree/27e7baa85db868a7364a977031f8f705d5988f1c)。上游提供工作流编排、表结构检索、SQL 生成与错误重试、流式接口和 Nuxt 聊天界面。本仓库补充了订单演示环境、只读业务数据源、可供模型检索的[订单业务规则](order-demo/business-rules.json)、中文问题集和 Java 结果比对工具。原项目说明见 [上游中文 README](README-upstream-zh.md)，代码采用 [Apache 2.0](LICENSE) 许可证。
 
+## 实测结果
+
+2026 年 11 月 29 日，在同一份 MySQL 演示数据上，用本地 `qwen3:4b-instruct` 逐题回答 10 个中文问题。最终一次完整运行通过 **10/10**，每题的实际结果与独立执行的参考 SQL 一致。这一成绩限于仓库内的固定测试集。[逐题 SQL 和结果](order-demo/results/verified-run.json)
+
+| 版本 | 通过题数 | 本轮观察 |
+| --- | --- | --- |
+| [初始版本](order-demo/results/baseline.json) | 7/10 | 商品销量、订单去重和空月份金额各有一题失败 |
+| [加入订单业务规则](order-demo/results/business-rules.json) | 8/10 | 羽绒服销量题通过 |
+| [保留原始提问并调整聚合提示](order-demo/results/prompt-review.json) | 9/10 | 空月份正确返回 0 笔、0 元，重复明细仍影响金额 |
+| [加入订单金额结构检查](order-demo/results/structural-review.json) | 8/10 | 单日问题达到重试上限，去重题漏掉日期下界 |
+| [由 Java 计算日期边界](order-demo/results/verified-run.json) | 10/10 | 6 月 5 日成交额为 5,927 元，7 月重复明细样本为 2 笔、200 元 |
+
+后端打包时运行了 80 项与查询工作流相关的测试，前端 17 项单元测试通过。浏览器也实际提交过六月成交额和七月订单去重两个问题，截图中保留了 SQL 与结果表。
+
 ## 运行演示
 
 以下命令在 Windows PowerShell 7 中执行。准备 JDK 17、Docker Compose、Node.js 22+、Corepack 和 Ollama。将 `JAVA_HOME` 指向 JDK 17，可以通过 `.\mvnw.cmd -v` 查看 Maven 实际使用的 Java 版本。后端与 Ollama 运行在宿主机，MySQL 使用独立的 Docker 卷。命令默认从仓库根目录运行。
