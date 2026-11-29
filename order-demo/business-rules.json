@@ -1,0 +1,17 @@
+[
+  {
+    "businessTerm": "订单笔数与整单成交额",
+    "synonyms": "订单总金额,整单总金额,含有某商品的订单,每笔订单只计一次,成交额,订单笔数",
+    "description": "订单粒度是 orders.id。已完成订单使用 orders.status='completed'。统计整单金额时从 orders 汇总 total_amount。若商品仅作为筛选条件，用相关 EXISTS 子查询连接 order_items 和 products 选出订单，然后在外层 COUNT(*) 和 SUM(orders.total_amount)。同一订单多行明细只计一次，两笔不同订单即使同价也分别累加。"
+  },
+  {
+    "businessTerm": "商品售出件数",
+    "synonyms": "商品销量,售出了多少件,售出件数,购买数量,按商品名查询",
+    "description": "商品销量按 order_items.quantity 求和。提问中具体商品名作为 products.name 的精确过滤值，品类仅在明确提到分类时使用 categories.name。用 products.id = order_items.product_id 关联商品，并用 orders.id = order_items.order_id 过滤订单状态和下单日期。输入的商品名可直接传入查询，用数据库结果判断是否有匹配记录。"
+  },
+  {
+    "businessTerm": "无订单时金额记零",
+    "synonyms": "没有订单,无订单,空月份,两项都记为0,金额记零",
+    "description": "若报表要求没有订单时金额显示为 0，对金额聚合采用 COALESCE(SUM(orders.total_amount), 0)。订单笔数采用 COUNT(*)。保留空月份的单行汇总结果。"
+  }
+]

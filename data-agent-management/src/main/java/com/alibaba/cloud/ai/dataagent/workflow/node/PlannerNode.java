@@ -27,6 +27,7 @@ import com.alibaba.cloud.ai.dataagent.prompt.PromptHelper;
 import com.alibaba.cloud.ai.dataagent.service.llm.LlmService;
 import com.alibaba.cloud.ai.dataagent.util.ChatResponseUtil;
 import com.alibaba.cloud.ai.dataagent.util.FluxUtil;
+import com.alibaba.cloud.ai.dataagent.util.OrderCalendarWindow;
 import com.alibaba.cloud.ai.dataagent.util.StateUtil;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -104,7 +105,16 @@ public class PlannerNode implements NodeAction {
 	}
 
 	private Flux<ChatResponse> handleNl2SqlOnly(OverAllState state) {
-		return Flux.just(ChatResponseUtil.createPureResponse(Plan.nl2SqlPlan(StateUtil.getCanonicalQuery(state))));
+		String instruction = StateUtil.getCanonicalQuery(state);
+		SchemaDTO schema = StateUtil.getObjectValue(state, TABLE_RELATION_OUTPUT, SchemaDTO.class, (SchemaDTO) null);
+		if (schema != null && "order_demo".equalsIgnoreCase(schema.getName())) {
+			String original = StateUtil.getStringValue(state, INPUT_KEY, instruction);
+			var window = OrderCalendarWindow.from(original);
+			if (window.isPresent()) {
+				instruction += "\n" + window.get().instruction();
+			}
+		}
+		return Flux.just(ChatResponseUtil.createPureResponse(Plan.nl2SqlPlan(instruction)));
 	}
 
 	private String buildUserPrompt(String input, String validationError, OverAllState state) {

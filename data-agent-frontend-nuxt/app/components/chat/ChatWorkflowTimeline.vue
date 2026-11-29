@@ -162,8 +162,8 @@ function toggleStep(step: TimelineStep) {
 
 function getDefaultExpanded(nodeName: string): boolean {
 	if (!props.completed) return true;
-	if (nodeName === 'ReportGeneratorNode') return true;
-	return false;
+	return nodeName === 'ReportGeneratorNode' ||
+		(nodeName === 'SqlExecuteNode' && store.requestOptions.showSqlResults);
 }
 
 interface NodeDef {

@@ -68,8 +68,8 @@ export const useChatStore = defineStore('chat', () => {
 	// ── Request options ─────────────────────────────────────────────────────────
 	const requestOptions = ref<ChatRequestOptions>({
 		humanFeedback: false,
-		nl2sqlOnly: false,
-		showSqlResults: false,
+		nl2sqlOnly: true,
+		showSqlResults: true,
 		pageSize: 20,
 	});
 

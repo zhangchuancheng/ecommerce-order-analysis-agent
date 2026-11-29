@@ -80,6 +80,10 @@ public class SqlUtil {
 	 * @return a regeneration reason when a deterministic constraint fails
 	 */
 	public static Optional<String> findGeneratedSqlValidationError(String sql, String dialect) {
+		return findGeneratedSqlValidationError(sql, dialect, null);
+	}
+
+	public static Optional<String> findGeneratedSqlValidationError(String sql, String dialect, String schema) {
 		try {
 			List<SQLStatement> statements = SQLUtils.parseStatements(sql, resolveDbType(dialect));
 			if (statements.size() != 1) {
@@ -89,10 +93,15 @@ public class SqlUtil {
 			if (containsUnresolvedPlaceholder(statements.get(0))) {
 				return Optional.of(UNRESOLVED_PLACEHOLDER_REASON);
 			}
+			if ("order_demo".equalsIgnoreCase(schema) && OrderAmountValidation.expandsOrderAmounts(statements.get(0))) {
+				return Optional.of("整单金额必须按订单主键汇总。当前外层 JOIN order_items 可能重复累计整单金额。"
+						+ "请把商品和明细过滤条件移入相关 EXISTS 子查询，外层只按 orders 的行统计笔数和 SUM(total_amount)。"
+						+ "不同订单即使同金额也应分别计入。");
+			}
 		}
 		catch (RuntimeException ex) {
 			// Syntax and dialect errors continue through the existing semantic/execution
-			// retry path. This guard only rejects the two deterministic conditions above.
+			// retry path when structural validation cannot inspect the statement.
 			log.debug("Unable to parse generated SQL for structural validation; using existing validation flow", ex);
 		}
 		return Optional.empty();

@@ -71,7 +71,8 @@ public class SemanticConsistencyNode implements NodeAction {
 		String sql = StateUtil.getStringValue(state, SQL_GENERATE_OUTPUT);
 		String userQuery = StateUtil.getCanonicalQuery(state);
 
-		Optional<String> structuralValidationError = SqlUtil.findGeneratedSqlValidationError(sql, dialect);
+		Optional<String> structuralValidationError = SqlUtil.findGeneratedSqlValidationError(sql, dialect,
+				schemaDTO.getName());
 		if (structuralValidationError.isPresent()) {
 			return buildStructuralValidationFailure(state, sql, structuralValidationError.get());
 		}

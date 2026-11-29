@@ -158,7 +158,9 @@ public class SqlGenerateNode implements NodeAction {
 			String executionDescription) {
 		String evidence = StateUtil.getStringValue(state, EVIDENCE);
 		SchemaDTO schemaDTO = StateUtil.getObjectValue(state, TABLE_RELATION_OUTPUT, SchemaDTO.class);
-		String userQuery = StateUtil.getCanonicalQuery(state);
+		// The plan already contains the rewritten question. Keep the user's original
+		// wording here so details such as the requested empty-set value survive.
+		String userQuery = StateUtil.getStringValue(state, INPUT_KEY, StateUtil.getCanonicalQuery(state));
 		String dialect = StateUtil.getStringValue(state, DB_DIALECT_TYPE);
 		String previousStepResults = buildPreviousStepResults(state);
 

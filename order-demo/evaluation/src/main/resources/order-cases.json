@@ -1,0 +1,62 @@
+[
+  {
+    "id": "june-completed",
+    "question": "2025年6月已完成的订单有几笔，订单总金额是多少？依次返回笔数和总金额。",
+    "sql": "SELECT COUNT(*), SUM(total_amount) FROM orders WHERE status = 'completed' AND order_date >= '2025-06-01' AND order_date < '2025-07-01'",
+    "ordered": false
+  },
+  {
+    "id": "june-pending",
+    "question": "2025年6月有多少笔待处理（pending）的订单？只返回订单数。",
+    "sql": "SELECT COUNT(*) FROM orders WHERE status = 'pending' AND order_date >= '2025-06-01' AND order_date < '2025-07-01'",
+    "ordered": false
+  },
+  {
+    "id": "cancelled-amount",
+    "question": "2025年6月已取消订单的订单总金额是多少？只返回总金额。",
+    "sql": "SELECT SUM(total_amount) FROM orders WHERE status = 'cancelled' AND order_date >= '2025-06-01' AND order_date < '2025-07-01'",
+    "ordered": false
+  },
+  {
+    "id": "one-day",
+    "question": "2025年6月5日当天已完成订单的成交额合计是多少？只返回金额。",
+    "sql": "SELECT SUM(total_amount) FROM orders WHERE status = 'completed' AND order_date >= '2025-06-05' AND order_date < '2025-06-06'",
+    "ordered": false
+  },
+  {
+    "id": "status-counts",
+    "question": "统计2025年6月每种订单状态各有几笔，依次返回数据库中的英文状态值和笔数。",
+    "sql": "SELECT status, COUNT(*) FROM orders WHERE order_date >= '2025-06-01' AND order_date < '2025-07-01' GROUP BY status",
+    "ordered": false
+  },
+  {
+    "id": "top-buyers",
+    "question": "2025年6月已完成订单总金额最高的三位用户是谁？依次返回用户名和总金额，按总金额降序排列。",
+    "sql": "SELECT u.username, SUM(o.total_amount) AS amount FROM orders o JOIN users u ON u.id=o.user_id WHERE o.status='completed' AND o.order_date >= '2025-06-01' AND o.order_date < '2025-07-01' GROUP BY u.id, u.username ORDER BY amount DESC, u.username LIMIT 3",
+    "ordered": true
+  },
+  {
+    "id": "down-jackets",
+    "question": "2025年6月已完成订单中，羽绒服一共售出了多少件？只返回售出件数。",
+    "sql": "SELECT SUM(i.quantity) FROM order_items i JOIN products p ON p.id=i.product_id JOIN orders o ON o.id=i.order_id WHERE p.name='羽绒服' AND o.status='completed' AND o.order_date >= '2025-06-01' AND o.order_date < '2025-07-01'",
+    "ordered": false
+  },
+  {
+    "id": "distinct-orders",
+    "question": "2025年7月，含有T恤衫的已完成订单共有几笔？这些订单的整单总金额是多少？每笔订单只计一次，依次返回笔数和整单总金额。",
+    "sql": "SELECT COUNT(*), SUM(o.total_amount) FROM orders o WHERE o.status='completed' AND o.order_date >= '2025-07-01' AND o.order_date < '2025-08-01' AND EXISTS (SELECT 1 FROM order_items i JOIN products p ON p.id=i.product_id WHERE i.order_id=o.id AND p.name='T恤衫')",
+    "ordered": false
+  },
+  {
+    "id": "average-order",
+    "question": "2025年6月每笔已完成订单的平均金额是多少？四舍五入到两位小数，只返回平均金额。",
+    "sql": "SELECT ROUND(AVG(total_amount), 2) FROM orders WHERE status='completed' AND order_date >= '2025-06-01' AND order_date < '2025-07-01'",
+    "ordered": false
+  },
+  {
+    "id": "empty-month",
+    "question": "2025年8月已完成订单有几笔，总金额是多少？没有订单时两项都记为0，依次返回笔数和金额。",
+    "sql": "SELECT COUNT(*), COALESCE(SUM(total_amount), 0) FROM orders WHERE status='completed' AND order_date >= '2025-08-01' AND order_date < '2025-09-01'",
+    "ordered": false
+  }
+]

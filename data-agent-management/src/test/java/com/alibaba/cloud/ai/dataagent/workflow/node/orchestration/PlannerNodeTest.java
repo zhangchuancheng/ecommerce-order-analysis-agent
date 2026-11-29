@@ -130,6 +130,7 @@ class PlannerNodeTest {
 		state.registerKeyAndStrategy(EVIDENCE, new ReplaceStrategy());
 		state.registerKeyAndStrategy(GENEGRATED_SEMANTIC_MODEL_PROMPT, new ReplaceStrategy());
 		state.registerKeyAndStrategy(IS_ONLY_NL2SQL, new ReplaceStrategy());
+		state.registerKeyAndStrategy(INPUT_KEY, new ReplaceStrategy());
 		state.registerKeyAndStrategy(PLAN_VALIDATION_ERROR, new ReplaceStrategy());
 		return state;
 	}
@@ -177,7 +178,7 @@ class PlannerNodeTest {
 	void apply_nl2SqlOnly_returnsFixedPlan() throws Exception {
 		OverAllState state = createTestState();
 		setupBasicState(state);
-		state.updateState(Map.of(IS_ONLY_NL2SQL, true));
+		state.updateState(Map.of(IS_ONLY_NL2SQL, true, INPUT_KEY, "查询2025年6月的用户"));
 
 		Plan plan = parsePlan(execute(plannerNode.apply(state), PLANNER_NODE_OUTPUT));
 
@@ -185,6 +186,20 @@ class PlannerNodeTest {
 		assertEquals(SQL_GENERATE_NODE, plan.getExecutionPlan().get(0).getToolToUse());
 		assertEquals("查询所有用户信息", plan.getExecutionPlan().get(0).getToolParameters().getInstruction());
 		verifyNoInteractions(llmService);
+	}
+
+	@Test
+	void orderDemoAddsCalendarBoundsFromTheOriginalSinglePeriodQuestion() throws Exception {
+		OverAllState state = createTestState();
+		setupBasicState(state);
+		var schema = new HashMap<>(TEST_SCHEMA);
+		schema.put("name", "order_demo");
+		state.updateState(Map.of(IS_ONLY_NL2SQL, true, TABLE_RELATION_OUTPUT, schema, INPUT_KEY, "2025年6月5日当天的成交额"));
+
+		var plan = parsePlan(execute(plannerNode.apply(state), PLANNER_NODE_OUTPUT));
+		var instruction = plan.getExecutionPlan().get(0).getToolParameters().getInstruction();
+		assertTrue(instruction.contains(">= '2025-06-05 00:00:00'"));
+		assertTrue(instruction.contains("< '2025-06-06 00:00:00'"));
 	}
 
 	@Test
@@ -227,7 +242,7 @@ class PlannerNodeTest {
 
 		assertEquals("查询所有用户信息", plan.getExecutionPlan().get(0).getToolParameters().getInstruction());
 		assertTrue(promptCaptor.getValue().contains("请不要使用Python分析，直接用SQL"));
-		assertTrue(promptCaptor.getValue().contains(VALID_PLAN_JSON.trim()));
+		assertTrue(promptCaptor.getValue().replace("\r\n", "\n").contains(VALID_PLAN_JSON.trim()));
 	}
 
 	@Test

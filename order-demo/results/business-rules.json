@@ -1,0 +1,158 @@
+{
+  "startedAt" : "2026-11-29T11:50:07.665567500Z",
+  "chatModel" : "qwen3:4b-instruct",
+  "embeddingModel" : "qwen3-embedding:0.6b",
+  "passed" : 8,
+  "total" : 10,
+  "cases" : [ {
+    "id" : "june-completed",
+    "question" : "2025年6月已完成的订单有几笔，订单总金额是多少？依次返回笔数和总金额。",
+    "passed" : true,
+    "modelSql" : "SELECT COUNT(*) AS order_count, SUM(total_amount) AS total_amount \nFROM orders \nWHERE status = 'completed' \n  AND order_date >= '2025-06-01 00:00:00' \n  AND order_date < '2025-07-01 00:00:00';\n",
+    "expected" : {
+      "columns" : 2,
+      "rows" : [ [ "6", "11142.00" ] ]
+    },
+    "actual" : {
+      "columns" : 2,
+      "rows" : [ [ "6", "11142.00" ] ]
+    },
+    "error" : null,
+    "elapsedMillis" : 6979
+  }, {
+    "id" : "june-pending",
+    "question" : "2025年6月有多少笔待处理（pending）的订单？只返回订单数。",
+    "passed" : true,
+    "modelSql" : "SELECT COUNT(*) AS pending_order_count\r\nFROM orders\r\nWHERE status = 'pending'\r\n  AND order_date >= '2025-06-01 00:00:00'\r\n  AND order_date < '2025-07-01 00:00:00';\n",
+    "expected" : {
+      "columns" : 1,
+      "rows" : [ [ "3" ] ]
+    },
+    "actual" : {
+      "columns" : 1,
+      "rows" : [ [ "3" ] ]
+    },
+    "error" : null,
+    "elapsedMillis" : 6259
+  }, {
+    "id" : "cancelled-amount",
+    "question" : "2025年6月已取消订单的订单总金额是多少？只返回总金额。",
+    "passed" : true,
+    "modelSql" : "SELECT SUM(o.total_amount) AS total_amount\nFROM orders o\nWHERE o.status = 'cancelled'\n  AND o.order_date >= '2025-06-01 00:00:00'\n  AND o.order_date < '2025-07-01 00:00:00';\n",
+    "expected" : {
+      "columns" : 1,
+      "rows" : [ [ "65.00" ] ]
+    },
+    "actual" : {
+      "columns" : 1,
+      "rows" : [ [ "65.00" ] ]
+    },
+    "error" : null,
+    "elapsedMillis" : 5844
+  }, {
+    "id" : "one-day",
+    "question" : "2025年6月5日当天已完成订单的成交额合计是多少？只返回金额。",
+    "passed" : true,
+    "modelSql" : "SELECT SUM(o.total_amount) AS total_amount\nFROM orders o\nWHERE o.status = 'completed'\n  AND o.order_date < '2025-06-06 00:00:00'\n  AND o.order_date >= '2025-06-05 00:00:00';\n",
+    "expected" : {
+      "columns" : 1,
+      "rows" : [ [ "5927.00" ] ]
+    },
+    "actual" : {
+      "columns" : 1,
+      "rows" : [ [ "5927.00" ] ]
+    },
+    "error" : null,
+    "elapsedMillis" : 6345
+  }, {
+    "id" : "status-counts",
+    "question" : "统计2025年6月每种订单状态各有几笔，依次返回数据库中的英文状态值和笔数。",
+    "passed" : true,
+    "modelSql" : "SELECT status, COUNT(*) AS order_count\nFROM orders\nWHERE order_date >= '2025-06-01 00:00:00' \n  AND order_date < '2025-07-01 00:00:00'\nGROUP BY status\nORDER BY status;\n",
+    "expected" : {
+      "columns" : 2,
+      "rows" : [ [ "completed", "6" ], [ "pending", "3" ], [ "cancelled", "1" ] ]
+    },
+    "actual" : {
+      "columns" : 2,
+      "rows" : [ [ "cancelled", "1" ], [ "completed", "6" ], [ "pending", "3" ] ]
+    },
+    "error" : null,
+    "elapsedMillis" : 7158
+  }, {
+    "id" : "top-buyers",
+    "question" : "2025年6月已完成订单总金额最高的三位用户是谁？依次返回用户名和总金额，按总金额降序排列。",
+    "passed" : true,
+    "modelSql" : "SELECT u.username, SUM(o.total_amount) AS total_amount\nFROM orders o\nJOIN users u ON o.user_id = u.id\nWHERE o.status = 'completed'\n  AND o.order_date >= '2025-06-01 00:00:00'\n  AND o.order_date < '2025-07-01 00:00:00'\nGROUP BY u.id, u.username\nORDER BY total_amount DESC\nLIMIT 3;\n",
+    "expected" : {
+      "columns" : 2,
+      "rows" : [ [ "emily", "5113.00" ], [ "alice", "3902.00" ], [ "cathy", "1728.00" ] ]
+    },
+    "actual" : {
+      "columns" : 2,
+      "rows" : [ [ "emily", "5113.00" ], [ "alice", "3902.00" ], [ "cathy", "1728.00" ] ]
+    },
+    "error" : null,
+    "elapsedMillis" : 7474
+  }, {
+    "id" : "down-jackets",
+    "question" : "2025年6月已完成订单中，羽绒服一共售出了多少件？只返回售出件数。",
+    "passed" : true,
+    "modelSql" : "SELECT SUM(oi.quantity) AS total_quantity\nFROM order_items oi\nJOIN orders o ON oi.order_id = o.id\nJOIN products p ON oi.product_id = p.id\nWHERE o.status = 'completed'\n  AND o.order_date >= '2025-06-01 00:00:00'\n  AND o.order_date < '2025-07-01 00:00:00'\n  AND p.name = '羽绒服';\n",
+    "expected" : {
+      "columns" : 1,
+      "rows" : [ [ "3" ] ]
+    },
+    "actual" : {
+      "columns" : 1,
+      "rows" : [ [ "3" ] ]
+    },
+    "error" : null,
+    "elapsedMillis" : 6494
+  }, {
+    "id" : "distinct-orders",
+    "question" : "2025年7月，含有T恤衫的已完成订单共有几笔？这些订单的整单总金额是多少？每笔订单只计一次，依次返回笔数和整单总金额。",
+    "passed" : false,
+    "modelSql" : "SELECT COUNT(*) AS order_count, SUM(o.total_amount) AS total_amount\nFROM orders o\nJOIN order_items oi ON o.id = oi.order_id\nJOIN products p ON oi.product_id = p.id\nWHERE o.status = 'completed'\n  AND p.name = 'T恤衫'\n  AND o.order_date >= '2025-07-01 00:00:00'\n  AND o.order_date < '2025-08-01 00:00:00';\n",
+    "expected" : {
+      "columns" : 2,
+      "rows" : [ [ "2", "200.00" ] ]
+    },
+    "actual" : {
+      "columns" : 2,
+      "rows" : [ [ "3", "300.00" ] ]
+    },
+    "error" : "Result mismatch",
+    "elapsedMillis" : 7797
+  }, {
+    "id" : "average-order",
+    "question" : "2025年6月每笔已完成订单的平均金额是多少？四舍五入到两位小数，只返回平均金额。",
+    "passed" : true,
+    "modelSql" : "SELECT AVG(o.total_amount) AS average_amount\nFROM orders o\nWHERE o.status = 'completed'\n  AND o.order_date >= '2025-06-01 00:00:00'\n  AND o.order_date < '2025-07-01 00:00:00';\n",
+    "expected" : {
+      "columns" : 1,
+      "rows" : [ [ "1857.00" ] ]
+    },
+    "actual" : {
+      "columns" : 1,
+      "rows" : [ [ "1857.000000" ] ]
+    },
+    "error" : null,
+    "elapsedMillis" : 7781
+  }, {
+    "id" : "empty-month",
+    "question" : "2025年8月已完成订单有几笔，总金额是多少？没有订单时两项都记为0，依次返回笔数和金额。",
+    "passed" : false,
+    "modelSql" : "SELECT \r\n    COUNT(orders.id) AS order_count,\r\n    SUM(orders.total_amount) AS total_amount\r\nFROM orders\r\nWHERE orders.status = 'completed'\r\n  AND orders.order_date >= '2025-08-01 00:00:00'\r\n  AND orders.order_date < '2025-09-01 00:00:00';\n",
+    "expected" : {
+      "columns" : 2,
+      "rows" : [ [ "0", "0.00" ] ]
+    },
+    "actual" : {
+      "columns" : 2,
+      "rows" : [ [ "0", "" ] ]
+    },
+    "error" : "Result mismatch",
+    "elapsedMillis" : 13134
+  } ]
+}

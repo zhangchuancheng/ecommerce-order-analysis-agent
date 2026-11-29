@@ -1,0 +1,24 @@
+name: order-analysis-demo
+services:
+  mysql:
+    image: mysql:8.4
+    ports:
+      - "127.0.0.1:13306:3306"
+    environment:
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+      MYSQL_DATABASE: order_agent_meta
+      MYSQL_USER: order_app
+      MYSQL_PASSWORD: ${ORDER_APP_PASSWORD:?Run New-DemoEnv.ps1 first}
+      ORDER_READER_PASSWORD: ${ORDER_READER_PASSWORD:?Run New-DemoEnv.ps1 first}
+    volumes:
+      - orders:/var/lib/mysql
+      - ./mysql/init.sh:/docker-entrypoint-initdb.d/10-orders.sh:ro
+      - ../data-agent-management/src/main/resources/sql:/seed:ro
+      - ./mysql/boundary-orders.sql:/boundary-orders.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$ORDER_READER_PASSWORD mysql --protocol=TCP -h 127.0.0.1 -u order_reader order_demo -e 'SELECT id FROM orders LIMIT 1'"]
+      interval: 5s
+      timeout: 4s
+      retries: 36
+volumes:
+  orders:

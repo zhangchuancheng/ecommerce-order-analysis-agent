@@ -1,123 +1,63 @@
-<div align="center">
-  <p>中文 | <a href="./README-en.md">English</a></p>
-  <h1>Spring AI Alibaba DataAgent</h1>
-  <p>
-    <strong>基于 <a href="https://github.com/alibaba/spring-ai-alibaba" target="_blank">Spring AI Alibaba</a> 的企业级智能数据分析师</strong>
-  </p>
-  <p>
-     Text-to-SQL | Python 深度分析 | 智能报告 | MCP 服务器 | RAG 增强
-  </p>
+# 电商订单分析助手
 
-  <p>
-    <a href="https://github.com/alibaba/spring-ai-alibaba"><img src="https://img.shields.io/badge/Spring%20AI%20Alibaba-1.1.2.2-blue" alt="Spring AI Alibaba"></a>
-    <img src="https://img.shields.io/badge/Spring%20Boot-3.4.8+-green" alt="Spring Boot">
-    <img src="https://img.shields.io/badge/Java-17+-orange" alt="Java">
-    <img src="https://img.shields.io/badge/License-Apache%202.0-red" alt="License">
-    <a href="https://deepwiki.com/spring-ai-alibaba/DataAgent"><img src="https://deepwiki.com/badge.svg" alt="Ask DeepWiki"></a>
-  </p>
+用中文查询 MySQL 订单、商品和销售数据。聊天页默认展示执行过程、实际 SQL 和查询结果。演示问题「2025 年 6 月已完成的订单有几笔，订单总金额是多少？」的参考答案为 **6 笔，11,142.00**。
 
-   <p>
-    <a href="#-项目简介">项目简介</a> • 
-    <a href="#-核心特性">核心特性</a> • 
-    <a href="#-快速开始">快速开始</a> • 
-    <a href="#-文档导航">文档导航</a> • 
-    <a href="#-加入社区--贡献">加入社区</a>
-  </p>
-</div>
+![聊天页展示六月已完成订单的查询语句和结果](order-demo/results/order-chat.png)
 
-<br/>
+本项目基于 [Spring AI Alibaba DataAgent](https://github.com/spring-ai-alibaba/DataAgent/tree/27e7baa85db868a7364a977031f8f705d5988f1c)。上游提供工作流编排、表结构检索、SQL 生成与错误重试、流式接口和 Nuxt 聊天界面。本仓库补充了订单演示环境、只读业务数据源、可供模型检索的[订单业务规则](order-demo/business-rules.json)、中文问题集和 Java 结果比对工具。原项目说明见 [上游中文 README](README-upstream-zh.md)，代码采用 [Apache 2.0](LICENSE) 许可证。
 
-<div align="center">
-    <img src="img/LOGO.png" alt="DataAgent" width="1807" style="border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
-</div>
+## 运行演示
 
-<br/>
+以下命令在 Windows PowerShell 7 中执行。准备 JDK 17、Docker Compose、Node.js 22+、Corepack 和 Ollama。将 `JAVA_HOME` 指向 JDK 17，可以通过 `.\mvnw.cmd -v` 查看 Maven 实际使用的 Java 版本。后端与 Ollama 运行在宿主机，MySQL 使用独立的 Docker 卷。命令默认从仓库根目录运行。
 
-## 📖 项目简介
+**1. 准备模型与数据库。** 启动 Ollama 后下载对话和嵌入模型，然后初始化数据库。两个数据库账户的本机密码保存在 Git 忽略的 `order-demo/.env` 中。
 
-**DataAgent** 是一个基于 **Spring AI Alibaba Graph** 打造的企业级智能数据分析 Agent。它超越了传统的 Text-to-SQL 工具，进化为一个能够执行 **Python 深度分析**、生成 **多维度图表报告** 的 AI 智能数据分析师。
-
-系统采用高度可扩展的架构设计，**全面兼容 OpenAI 接口规范**的对话模型与 Embedding 模型，并支持**灵活挂载任意向量数据库**。无论是私有化部署还是接入主流大模型服务（如 Qwen, Deepseek），都能轻松适配，为企业提供灵活、可控的数据洞察服务。
-
-同时，本项目原生支持 **MCP (Model Context Protocol)**，可作为 MCP 服务器无缝集成到 Claude Desktop 等支持 MCP 的生态工具中。
-
-## ✨ 核心特性
-
-| 特性 | 说明 |
-| :--- | :--- |
-| **智能数据分析** | 基于 StateGraph 的 Text-to-SQL 转换，支持复杂的多表查询和多轮对话意图理解。 |
-| **Python 深度分析** | 基于 Spring AI Alibaba Sandbox 在任务级容器中执行生成代码，支持 PEP 723 动态依赖、资源限制、失败重试与自动清理。 |
-| **智能报告生成** | 分析结果自动汇总为包含 ECharts 图表的 HTML/Markdown 报告，所见即所得。 |
-| **人工反馈机制** | 独创的 Human-in-the-loop 机制，支持用户在计划生成阶段进行干预和调整。 |
-| **RAG 检索增强** | 集成向量数据库，支持对业务元数据、术语库的语义检索，提升 SQL生成准确率。 |
-| **多模型调度** | 内置模型注册表，支持运行时动态切换不同的 LLM 和 Embedding 模型。 |
-| **MCP 服务器** | 遵循 MCP 协议，支持作为 Tool Server 对外提供 NL2SQL 和 智能体管理能力。 |
-| **API Key 管理** | 完善的 API Key 生命周期管理，支持细粒度的权限控制。 |
-
-## 🏗️ 项目结构
-
-![dataagent-structure](img/dataagent-structure.png)
-
-
-## 🚀 快速开始
-
-> 详细的安装和配置指南请参考 [📑 快速开始文档](docs/QUICK_START.md)。
-
-### 1. 准备环境
-- JDK 17+
-- MySQL 5.7+
-- Node.js 22+
-- pnpm 11+
-- Docker（工作流需要执行 Python 步骤时必需）
-
-### 2. 启动服务
-
-```bash
-# 1. 导入数据库
-mysql -u root -p < data-agent-management/src/main/resources/sql/schema.sql
-
-# 2. 启动后端
-./mvnw -pl data-agent-management spring-boot:run
-
-# 3. 在另一个终端启动前端
-cd data-agent-frontend-nuxt
-pnpm install && pnpm dev
+```powershell
+ollama pull qwen3:4b-instruct
+ollama pull qwen3-embedding:0.6b
+.\order-demo\New-DemoEnv.ps1
+docker compose -f order-demo/compose.yaml up -d --wait
 ```
 
-### 3. 访问系统
-打开浏览器访问 `http://localhost:3000`，开始创建您的第一个数据智能体！
+本次实测使用 Qwen 官方的 `Qwen3-Embedding-0.6B-Q8_0.gguf` 权重。已有 GGUF 文件时，可在同一目录创建仅含 `FROM ./Qwen3-Embedding-0.6B-Q8_0.gguf` 的 `Modelfile`，运行 `ollama create qwen3-embedding:0.6b -f Modelfile` 完成本地导入。[Qwen 官方模型文件](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF)
 
-## 📚 文档导航
+**2. 启动 Java 后端。** 保持此窗口运行。管理库保存智能体和模型配置。用于分析的账户只有 `order_demo` 库的查询权限。
 
-| 文档 | 此文档包含的内容 |
-| :--- | :--- |
-| [快速开始](docs/QUICK_START.md) | 环境要求、数据库导入、基础配置、系统初体验 |
-| [架构设计](docs/ARCHITECTURE.md) | 系统分层架构、StateGraph与工作流设计、核心模块时序图 |
-| [开发者指南](docs/DEVELOPER_GUIDE.md) | 开发环境搭建、详细配置手册、代码规范、扩展开发(向量库/模型) |
-| [高级功能](docs/ADVANCED_FEATURES.md) | API Key 调用、MCP 服务器配置、自定义混合检索策略、SAA Python 沙盒与动态依赖 |
-| [知识配置最佳实践](docs/KNOWLEDGE_USAGE.md) | 语义模型，业务知识，智能体知识的解释和使用 |
+```powershell
+. .\order-demo\Use-DemoEnv.ps1
+.\mvnw.cmd -pl data-agent-management spring-boot:run
+```
 
-## 🤝 加入社区 & 贡献
+**3. 在第二个窗口注册模型和数据源，启动前端。** 初始化脚本为六张业务表和三项业务规则建立索引，并输出该智能体的聊天页地址。
 
-- **钉钉交流群**: `154405001431` ("DataAgent用户1群") 部分用户可能因为账号安全问题无法加入，条件允许的情况下可换账号申请。
-- **贡献指南**: 欢迎社区贡献！请查阅 [开发者文档](docs/DEVELOPER_GUIDE.md) 了解如何提交 PR。
-- **贡献规范**: 快速查看 [中文贡献说明](CONTRIBUTING-zh.md) 或 [English contribution guide](CONTRIBUTING-en.md) 了解提交流程与协作要求。
+```powershell
+.\order-demo\Initialize-Agent.ps1
+cd data-agent-frontend-nuxt
+corepack pnpm@11.9.0 install --frozen-lockfile
+corepack pnpm@11.9.0 build
+$env:NITRO_HOST = '127.0.0.1'
+$env:NITRO_PORT = '3000'
+node .output/server/index.mjs
+```
 
-## 📄 许可证
+打开脚本给出的聊天页，选择预设问题或直接输入中文。「SQL 执行」步骤默认展示结果表。下次使用时，启动同一数据库卷和前后端服务即可。如果清空了本地向量索引，可以再次运行初始化脚本。
 
-本项目采用 Apache License 2.0 许可证。
-## Star 历史
+## 验证订单结果
 
-[![Star History Chart](https://star-history.dera.page/svg?repos=spring-ai-alibaba/DataAgent&type=Date)](https://star-history.dera.page/#spring-ai-alibaba/DataAgent&Date)
+在第三个 PowerShell 窗口，从仓库根目录运行：
 
-## 贡献者名单
+```powershell
+.\order-demo\Test-Orders.ps1
+```
 
-<a href="https://github.com/spring-ai-alibaba/DataAgent/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=spring-ai-alibaba/DataAgent" />
-</a>
+[Java 评测工具](order-demo/evaluation/src/main/java/io/github/zhangchuancheng/orders/OrderEvaluation.java) 对 [10 道中文问题](order-demo/evaluation/src/main/resources/order-cases.json) 逐题新开会话，调用与聊天页相同的 `GET /api/stream/search` 接口。人工编写的参考 SQL 通过独立的 JDBC 连接执行。模型只收到问题。工具读取工作流实际执行的 SQL 与结果表，按列顺序比对数值和文本。普通结果保留重复行，排名题额外检查行顺序。任一题出现错误时，命令返回失败状态。
 
----
+报告保存在 `order-demo/evaluation/target/order-evaluation.json`，包含模型名称、每题的生成 SQL、实际结果、参考结果及耗时。只复测单题可运行 `.\order-demo\Test-Orders.ps1 -CaseId distinct-orders`。
 
-<div align="center">
-    Made with ❤️ by Spring AI Alibaba DataAgent Team
-</div>
+**为什么要测重复计数？** 七月样本中，两笔已完成订单各为 100 元，其中一笔含两行 T恤衫。问「购买过 T恤衫的已完成订单有多少笔，这些订单的整单金额是多少？」时，答案为 **2 笔、200 元**。直接连接明细累加会得到 300 元，按金额去重又会得到 100 元。参考 SQL 按订单筛选，再合计整单金额。[边界数据](order-demo/mysql/boundary-orders.sql)
+
+执行前，后端用 Druid 解析 SQL。在演示库中，如果一个未分组的查询直接关联订单明细并汇总整单金额，[订单金额检查](data-agent-management/src/main/java/com/alibaba/cloud/ai/dataagent/util/OrderAmountValidation.java) 会指出重复累计的风险，触发模型重写。本机浏览器演示中，第二次生成的 SQL 先取唯一订单号，再回到订单表汇总，得到 2 笔、200 元。[查看重试过程与查询结果](order-demo/results/order-dedup.png)
+
+对于「2025 年 6 月 5 日当天」这样的提问，Java 按日历算出 6 月 5 日零点到 6 月 6 日零点的区间，后者作为排他上限，用同一组时间约束生成和复核 SQL。这样能覆盖当天最后一秒和小数秒。跨期比较等复杂问法继续由工作流解析。[日期处理源码](data-agent-management/src/main/java/com/alibaba/cloud/ai/dataagent/util/OrderCalendarWindow.java)
+
+如需停止演示，在前后端窗口按 Ctrl+C，再运行 `docker compose -f order-demo/compose.yaml stop`。数据卷会保留。

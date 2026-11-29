@@ -22,6 +22,27 @@ import static org.junit.jupiter.api.Assertions.*;
 class SqlUtilTest {
 
 	@Test
+	void joinedOrderAmountReturnsActionableFeedbackOnlyForDemoSchema() {
+		String sql = "SELECT COUNT(DISTINCT o.id), COALESCE(SUM(o.total_amount), 0) "
+				+ "FROM order_items i JOIN orders o ON o.id=i.order_id";
+		var warning = SqlUtil.findGeneratedSqlValidationError(sql, "MySQL", "order_demo");
+		assertTrue(warning.orElseThrow().contains("EXISTS"));
+		assertTrue(SqlUtil.findGeneratedSqlValidationError(sql, "MySQL", "other_schema").isEmpty());
+	}
+
+	@Test
+	void keepsOrderGrainAndItemGrainAggregations() {
+		String byOrder = "SELECT SUM(o.total_amount) FROM orders o WHERE EXISTS "
+				+ "(SELECT 1 FROM order_items i WHERE i.order_id=o.id)";
+		String byItem = "SELECT SUM(i.quantity) FROM orders o JOIN order_items i ON i.order_id=o.id";
+		String deduplicated = "SELECT SUM(t.total_amount) FROM (SELECT DISTINCT o.id, o.total_amount "
+				+ "FROM orders o JOIN order_items i ON i.order_id=o.id) t";
+		assertTrue(SqlUtil.findGeneratedSqlValidationError(byOrder, "MySQL", "order_demo").isEmpty());
+		assertTrue(SqlUtil.findGeneratedSqlValidationError(byItem, "MySQL", "order_demo").isEmpty());
+		assertTrue(SqlUtil.findGeneratedSqlValidationError(deduplicated, "MySQL", "order_demo").isEmpty());
+	}
+
+	@Test
 	void buildSelectSql_mysql_appendsLimit() {
 		String sql = SqlUtil.buildSelectSql("mysql", "users", "id, name", 10);
 		assertEquals("SELECT id, name FROM users LIMIT 10", sql);

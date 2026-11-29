@@ -127,6 +127,24 @@ class SqlGenerateNodeTest {
 	}
 
 	@Test
+	void keepsOriginalQuestionAlongsideThePlannedStep() throws Exception {
+		OverAllState state = createTestState();
+		setupBasicState(state);
+		String original = "计算总金额，没有数据时金额返回零。";
+		state.registerKeyAndStrategy(INPUT_KEY, new ReplaceStrategy());
+		state.updateState(Map.of(INPUT_KEY, original));
+		when(properties.getMaxSqlRetryCount()).thenReturn(10);
+		stubGeneratedSql("SELECT 0");
+
+		execute(sqlGenerateNode.apply(state), SQL_GENERATE_OUTPUT);
+
+		ArgumentCaptor<SqlGenerationDTO> captured = ArgumentCaptor.forClass(SqlGenerationDTO.class);
+		verify(nl2SqlService).generateSql(captured.capture());
+		assertEquals(original, captured.getValue().getQuery());
+		assertEquals("SQL生成", captured.getValue().getExecutionDescription());
+	}
+
+	@Test
 	void simpleSelectQuery_validInput_generatesValidSql() throws Exception {
 		OverAllState state = createTestState();
 		setupBasicState(state);
